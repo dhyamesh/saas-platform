@@ -112,8 +112,15 @@ workspaceSchema.methods.getMemberRole = function (userId) {
 // Check if workspace has reached limit
 workspaceSchema.methods.hasReachedLimit = function (type) {
   const limits = PLAN_LIMITS[this.subscription.plan];
-  if (limits[type] === Infinity) return false;
-  return this.usage[type] >= limits[type];
+  // Map usage keys to limit keys
+  const limitKeyMap = {
+    projectCount: 'maxProjects',
+    memberCount: 'maxMembers',
+    taskCount: 'maxTasks'
+  };
+  const limitKey = limitKeyMap[type];
+  if (!limitKey || limits[limitKey] === Infinity) return false;
+  return this.usage[type] >= limits[limitKey];
 };
 
 module.exports = mongoose.model('Workspace', workspaceSchema);
